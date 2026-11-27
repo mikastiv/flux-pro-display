@@ -20,7 +20,7 @@
       forAllSystems =
         f:
         builtins.mapAttrs (
-          system: pkgs: f system pkgs zig-flake.packages.${system}.zig_0_17_0
+          system: pkgs: f system pkgs zig-flake.packages.${system}.zig_0_17_1
         ) nixpkgs.legacyPackages;
     in
     {
