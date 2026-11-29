@@ -10,11 +10,10 @@ pub fn build(b: *std.Build) void {
         .c_source_file = b.path("src/c.h"),
         .target = target,
         .optimize = .fast,
+        .link_system_libs = &.{
+            .{ .name = "usb-1.0", .options = .{} },
+        },
     });
-
-    if (b.option([]const u8, "libusb-include", "libusb include path")) |path| {
-        translator.addSystemIncludePath(b.graph.cwdRelativePath(path));
-    }
 
     const pci_generator = b.addExecutable(.{
         .name = "pci_generator",
@@ -51,10 +50,6 @@ pub fn build(b: *std.Build) void {
         }),
     });
     exe.root_module.linkSystemLibrary("usb-1.0", .{});
-
-    if (b.option([]const u8, "libusb-lib", "libusb lib path")) |path| {
-        exe.root_module.addLibraryPath(b.graph.cwdRelativePath(path));
-    }
 
     b.installArtifact(exe);
 

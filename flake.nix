@@ -31,9 +31,8 @@
         let
           lib = pkgs.lib;
           fs = lib.fileset;
-          zig = pkgs.zig_0_17;
-          zls = pkgs.zls_0_17;
-          zigPkgs = inputs'.zig-flake.packages.zig_0_17_1;
+          zig = inputs'.zig-flake.packages.zig_0_17_1;
+          zls = zig.zls;
           runtimeLibs = with pkgs; [
             libusb1
           ];
@@ -44,12 +43,13 @@
             nativeBuildInputs = [
               zig
               zls
+              pkgs.pkg-config
             ];
 
             LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath (runtimeLibs);
           };
 
-          packages.default = zigPkgs.makePackage {
+          packages.default = zig.makePackage {
             pname = "flux-pro-display";
             version = "0.1.0";
             meta.mainProgram = "flux-pro-display";
@@ -66,15 +66,16 @@
             zigReleaseMode = "safe";
             zigFlags = [
               "-Dtarget=${system}-gnu"
-              "-Dlibusb-lib=${pkgs.libusb1}/lib"
-              "-Dlibusb-include=${lib.getDev pkgs.libusb1}/include"
             ];
 
             depsHash = "sha256-2kmYOdyKaloSWmsaQgGwQ46VqcoGWuiRj4mdURqxcwY=";
             strictDeps = true;
 
             buildInputs = runtimeLibs;
-            nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+            nativeBuildInputs = [
+              pkgs.pkg-config
+              pkgs.autoPatchelfHook
+            ];
           };
         };
 
