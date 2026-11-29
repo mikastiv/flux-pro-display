@@ -1,15 +1,20 @@
 const std = @import("std");
+const Translator = @import("translate_c").Translator;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    const translate_c = b.addTranslateC(.{
+    const translate_c = b.dependency("translate_c", .{});
+    const translator: Translator = .init(translate_c, .{
+        .c_source_file = b.path("src/c.h"),
         .target = target,
-        .optimize = optimize,
-        .root_source_file = b.path("src/c.h"),
+        .optimize = .fast,
     });
-    translate_c.linkSystemLibrary("usb-1.0", .{});
+
+    if (b.option([]const u8, "libusb-include", "libusb include path")) |path| {
+        translator.addSystemIncludePath(b.graph.cwdRelativePath(path));
+    }
 
     const pci_generator = b.addExecutable(.{
         .name = "pci_generator",
@@ -35,7 +40,7 @@ pub fn build(b: *std.Build) void {
             .target = target,
             .optimize = optimize,
             .imports = &.{
-                .{ .name = "c", .module = translate_c.createModule() },
+                .{ .name = "c", .module = translator.mod },
                 .{ .name = "pci", .module = b.createModule(.{
                     .target = target,
                     .optimize = optimize,
@@ -46,6 +51,10 @@ pub fn build(b: *std.Build) void {
         }),
     });
     exe.root_module.linkSystemLibrary("usb-1.0", .{});
+
+    if (b.option([]const u8, "libusb-lib", "libusb lib path")) |path| {
+        exe.root_module.addLibraryPath(b.graph.cwdRelativePath(path));
+    }
 
     b.installArtifact(exe);
 
