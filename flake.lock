@@ -63,11 +63,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795919130,
-        "narHash": "sha256-k4T6GMuEGL219tzJWL8FpZXTVgyVaar3dMR0Ht6d9gE=",
+        "lastModified": 1796325951,
+        "narHash": "sha256-5VY5B55jmOdGe+eooipKTZAARhVu4aVkmxxSuRqHPHg=",
         "owner": "mikastiv",
         "repo": "zig-flake",
-        "rev": "2d0d5a0df9e42b18d9f67246d0ab1c3f2116d0e1",
+        "rev": "08a7e28b4d4590a90edf3effc65e5b510aaf8ad4",
         "type": "github"
       },
       "original": {

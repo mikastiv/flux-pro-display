@@ -130,6 +130,7 @@
 
               systemd.services.flux-pro-display = {
                 description = "Antec Flux Pro Display Service";
+                wants = [ "dev-usb.device" ];
                 wantedBy = [ "multi-user.target" ];
                 startLimitIntervalSec = 0;
 
